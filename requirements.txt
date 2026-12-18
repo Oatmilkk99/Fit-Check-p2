@@ -1,0 +1,5 @@
+flask
+sqalchemy
+psycopg2
+gunicorn
+python-dotenv

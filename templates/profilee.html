@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Fit-Check | Profile</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* default theme = original Fit-Check pink; the theme script below only overrides these when the user picks another color */
+:root{--primary:#EC3F7C;--primary-dark:#D82D69;--primary-light:#FF5C89;--ring:#FFD0DC;--soft:#FDE6ED;--track:#FDC3D1;--bg:#FFE3EA;--surface:#FFF8FA;--line:#FBD3DF;--muted:#895870;--text:#3d1f2e;--shadow:#EC3F7C40}
+</style>
+<script>
+(function(){
+var KEY='fitcheck-theme',DEF={h:342,n:false};
+var ORIG={'--primary':'#EC3F7C','--primary-dark':'#D82D69','--primary-light':'#FF5C89','--ring':'#FFD0DC','--soft':'#FDE6ED','--track':'#FDC3D1','--bg':'#FFE3EA','--surface':'#FFF8FA','--line':'#FBD3DF','--muted':'#895870','--text':'#3d1f2e','--shadow':'#EC3F7C40'};
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s.h==='number')return{h:((s.h%360)+360)%360,n:!!s.n}}catch(e){}return{h:DEF.h,n:DEF.n}}
+function save(t){try{localStorage.setItem(KEY,JSON.stringify(t))}catch(e){}}
+function hsl2rgb(h,s,l){s/=100;l/=100;var a=s*Math.min(l,1-l);function f(n){var k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))}return[f(0),f(8),f(4)]}
+function lum(r){var v=r.map(function(x){return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]}
+function primL(h,s){for(var l=58;l>25;l--){if(1.05/(lum(hsl2rgb(h,s,l))+.05)>=3.6)return l}return 25}
+function palette(t){
+	var h=Math.round(t.h);
+	if(!t.n&&h===DEF.h)return ORIG; /* default = exact original colors */
+	var k=t.n?.05:1,hm=(h+348)%360;
+	function c(hh,s,l,a){return'hsl('+hh+' '+Math.round(s*k)+'% '+l+'%'+(a!=null?' / '+a:'')+')'}
+	var L=t.n?30:primL(h,83);
+	return{'--primary':c(h,83,L),'--primary-dark':c(h,72,Math.max(L-8,18)),'--primary-light':c(h,100,Math.min(L+10,68)),
+		'--ring':c(h,100,91),'--soft':c(h,79,94),'--track':c(h,85,88),'--bg':c(h,100,94),'--surface':c(h,100,99),
+		'--line':c(h,80,91),'--muted':c(hm,21,40),'--text':c(hm,33,18),'--shadow':c(h,83,L,.25)};
+}
+var theme=load();
+function apply(announce){var p=palette(theme),r=document.documentElement;for(var k in p)r.style.setProperty(k,p[k]);if(announce)document.dispatchEvent(new CustomEvent('themechange',{detail:theme}))}
+apply(false);
+window.FitCheckTheme={get:function(){return{h:theme.h,n:theme.n}},set:function(t){theme={h:t.h,n:!!t.n};apply(true);save(theme)},reset:function(){this.set(DEF)},swatch:function(t){return palette(t)['--primary']}};
+window.addEventListener('storage',function(e){if(e.key===KEY){theme=load();apply(true)}});
+})();
+(function(){
+var PRESETS=[{name:'Pink',h:342},{name:'Red',h:2},{name:'Orange',h:24},{name:'Yellow',h:45},{name:'Green',h:145},{name:'Teal',h:175},{name:'Blue',h:215},{name:'Violet',h:265},{name:'Graphite',h:342,n:true}];
+function init(){
+	var T=window.FitCheckTheme,btn=document.getElementById('themeBtn'),panel=document.getElementById('themePanel'),
+	    grid=document.getElementById('themeGrid'),hue=document.getElementById('themeHue'),reset=document.getElementById('themeReset');
+	if(!btn||!panel||!grid||!hue)return;
+	var buttons=PRESETS.map(function(p){
+		var b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-label',p.name);b.title=p.name;
+		b.className='h-11 rounded-2xl grid place-items-center text-white border-2 border-white shadow-sm hover:scale-105 transition-transform';
+		b.style.background=T.swatch({h:p.h,n:!!p.n});
+		b.innerHTML='<i class="fa fa-check text-sm" aria-hidden="true" style="opacity:0"></i>';
+		b.addEventListener('click',function(){T.set({h:p.h,n:!!p.n});sync()});
+		grid.appendChild(b);return b;
+	});
+	function sync(){
+		var t=T.get();hue.value=Math.round(t.h);
+		PRESETS.forEach(function(p,i){var on=!!p.n===t.n&&(t.n||Math.round(t.h)===p.h);buttons[i].setAttribute('aria-checked',on);buttons[i].firstChild.style.opacity=on?1:0});
+	}
+	hue.addEventListener('input',function(){T.set({h:+hue.value,n:false});sync()});
+	reset.addEventListener('click',function(){T.reset();sync()});
+	function toggle(open){panel.hidden=!open;btn.setAttribute('aria-expanded',open)}
+	btn.addEventListener('click',function(e){e.stopPropagation();toggle(panel.hidden)});
+	panel.addEventListener('click',function(e){e.stopPropagation()});
+	document.addEventListener('click',function(){toggle(false)});
+	document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden){toggle(false);btn.focus()}});
+	document.addEventListener('themechange',sync);
+	sync();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer">
+<style>
+body{font-family:"DM Sans",system-ui,sans-serif;color:var(--text)}
+h1,h2,h3,.display{font-family:"Bricolage Grotesque","DM Sans",sans-serif;letter-spacing:-.02em}
+.field{width:100%;border:2px solid var(--soft);background:#fff;border-radius:14px;padding:.75rem 1rem;outline:none;transition:border-color .15s,box-shadow .15s}
+.field:focus{border-color:var(--primary);box-shadow:0 0 0 4px var(--ring)}
+.btn{background:var(--primary);color:#fff;font-weight:600;border-radius:14px;padding:.75rem 1.25rem;transition:transform .12s,background .12s}
+.btn:hover{background:var(--primary-dark)}.btn:active{transform:scale(.97)}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--primary-light);outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rise{animation:rise .5s ease both}
+@media (prefers-reduced-motion:reduce){.rise{animation:none}*{transition:none!important}}
+</style>
+<style>
+.card{background:#fff;border-radius:24px;padding:1.5rem;box-shadow:0 14px 34px -22px color-mix(in srgb,var(--primary) 53%,transparent)}
+dialog{border:0;border-radius:24px;padding:0;width:min(92vw,28rem);background:var(--surface);color:var(--text)}
+dialog::backdrop{background:color-mix(in srgb,var(--text) 40%,transparent);backdrop-filter:blur(3px)}
+.tab[aria-selected=true]{background:var(--primary);color:#fff}
+button:focus-visible{outline:3px solid var(--primary-light);outline-offset:2px}
+.theme-spectrum{-webkit-appearance:none;appearance:none;height:14px;border-radius:999px;cursor:pointer;
+	background:linear-gradient(to right,hsl(0 85% 55%),hsl(60 85% 50%),hsl(120 70% 45%),hsl(180 80% 42%),hsl(240 80% 60%),hsl(300 75% 55%),hsl(360 85% 55%))}
+.theme-spectrum::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--primary);box-shadow:0 2px 6px #0003}
+.theme-spectrum::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--primary);box-shadow:0 2px 6px #0003}
+</style>
+<style>
+.danger{background:#B42318;color:#fff;font-weight:600;border-radius:14px;padding:.75rem 1.25rem;transition:transform .12s,background .12s}
+.danger:hover{background:#912018}.danger:active{transform:scale(.97)}
+.danger:focus-visible{outline:3px solid #F97066;outline-offset:2px}
+.field-label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin:0 0 .3rem .25rem}
+button:focus-visible{outline:3px solid var(--primary-light);outline-offset:2px}
+details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
+details[open] .chev{transform:rotate(180deg)}
+.avatar{display:block;width:100%;height:100%;border-radius:9999px;object-fit:cover;object-position:center;background:var(--soft)}
+.avatar-wrap{position:relative;overflow:hidden;border-radius:9999px;isolation:isolate;flex-shrink:0}
+</style>
+</head>
+<body class="min-h-screen bg-(--surface)">
+
+<nav class="sticky top-0 z-[1000] bg-(--bg)/90 backdrop-blur border-b-2 border-(--soft)">
+	<div class="max-w-5xl mx-auto flex items-center justify-between px-5 py-3">
+		<a href="/" class="display flex items-center gap-2 text-xl font-bold">
+			<span class="avatar-wrap grid place-items-center size-9 bg-(--primary) text-white ring-2 ring-white shadow-sm"><img class="avatar" alt="" src="{{url_for('static',filename='imagefolder/'~image_name)}}" onerror="this.style.display='none'"></span>
+			Fit-Check
+		</a>
+		<div class="flex items-center gap-2 text-sm font-semibold">
+			<div class="relative">
+				<button type="button" id="themeBtn" aria-expanded="false" aria-controls="themePanel" class="px-3 py-2 rounded-xl hover:bg-white/60"><i class="fa fa-palette mr-1" aria-hidden="true"></i>Theme</button>
+				<div id="themePanel" hidden class="absolute right-0 mt-2 w-64 bg-white rounded-3xl p-4 border-2 border-(--soft) shadow-[0_20px_40px_-20px_var(--shadow)] text-left">
+					<p class="display font-semibold mb-3">Color scheme</p>
+					<div id="themeGrid" role="radiogroup" aria-label="Preset colors" class="grid grid-cols-3 gap-2 mb-4"></div>
+					<label for="themeHue" class="block text-xs text-(--muted) mb-2">Or slide to any color</label>
+					<input id="themeHue" type="range" min="0" max="360" step="1" class="theme-spectrum w-full">
+					<button type="button" id="themeReset" class="mt-3 text-xs underline text-(--muted)">Reset to default</button>
+				</div>
+			</div>
+			<a href="/workout" class="px-3 py-2 rounded-xl hover:bg-white/60">Workout</a>
+			<span class="w-px h-6 bg-(--line) mx-1" aria-hidden="true"></span>
+			<a href="/profile" aria-current="page" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-xl bg-white/70">
+				<span class="avatar-wrap grid place-items-center size-8 bg-(--primary) text-white ring-2 ring-white shadow-sm"><img class="avatar" alt="" src="{{url_for('static',filename='imagefolder/'~image_name)}}" onerror="this.style.display='none'"></span>{{ name }}
+			</a>
+			<a href="/logout" class="px-3 py-2 rounded-xl border-2 border-(--primary) text-(--primary) hover:bg-(--primary) hover:text-white transition-colors"><i class="fa fa-right-from-bracket mr-1" aria-hidden="true"></i>Logout</a>
+		</div>
+	</div>
+</nav>
+
+<main class="max-w-2xl mx-auto px-5 pb-16">
+	<header class="rise text-center pt-10 pb-8">
+		<div class="avatar-wrap mx-auto mb-4 w-28 h-28 bg-(--primary) text-white grid place-items-center ring-8 ring-(--bg) shadow-[0_12px_28px_-10px_var(--shadow)]">
+			<img id="avatarBig" class="avatar" alt="Profile picture" src="{{url_for('static',filename='imagefolder/'~image_name)}}" onerror="this.style.display='none'">
+		</div>
+		<h1 class="text-4xl sm:text-5xl font-bold">{{ name }}</h1>
+		<p class="font-medium text-(--muted) mt-1 break-all">{{ email }}</p>
+	</header>
+
+	{% if message %}<p role="status" class="rise card !py-3 text-center text-sm font-semibold text-(--primary) mb-6">{{ message }}</p>{% endif %}
+
+	<div class="flex flex-col gap-6">
+
+		<!-- Details -->
+		<section class="card rise">
+			<h2 class="text-xl font-semibold mb-4">Your details</h2>
+			<form method="POST" enctype="multipart/form-data" action="/profile" class="flex flex-col gap-4">
+				
+				<div>
+					<label for="pName" class="field-label">Name</label>
+					<input id="pName" name="Name" class="field" value="{{ name }}" autocomplete="name" required>
+				</div>
+				<div>
+					<label class="field-label">Profile Image</label>
+					<input id="avatarFile" name="profilee_imagee" accept="image/*" class="field" autocomplete="name" type="file">
+				</div>
+				<div>
+					<label for="pEmail" class="field-label">Email</label>
+					<input id="pEmail" type="email" name="email" class="field" value="{{ email }}" autocomplete="email" required>
+				</div>
+				<button class="btn mt-1"><i class="fa fa-floppy-disk mr-2" aria-hidden="true"></i>Save changes</button>
+			</form>
+		</section>
+
+		<!-- Password -->
+		<section class="card rise">
+			<details {% if password_error %}open{% endif %}>
+				<summary class="flex items-center justify-between gap-3">
+					<span>
+						<span class="block text-xl font-semibold display">Password</span>
+						<span class="block text-(--muted) tracking-widest mt-1" aria-label="Password hidden for your security">••••••••••</span>
+					</span>
+					<span class="px-4 py-2 rounded-xl border-2 border-(--primary) text-(--primary) text-sm font-semibold">Change <i class="fa fa-chevron-down chev ml-1 text-xs transition-transform" aria-hidden="true"></i></span>
+				</summary>
+				<form method="POST" action="/profile/password" id="pwForm" class="flex flex-col gap-3 mt-5">
+					<input type="password" name="current_password" class="field" placeholder="Current password" autocomplete="current-password" required>
+					<input type="password" name="new_password" class="field" placeholder="New password" autocomplete="new-password" required>
+					<input type="password" name="confirm_password" class="field" placeholder="Confirm new password" autocomplete="new-password" required>
+					<label class="flex items-center gap-2 text-sm text-(--muted) cursor-pointer">
+						<input id="pwShow" type="checkbox" class="accent-(--primary) size-4"> Show passwords
+					</label>
+					<p id="pwMsg" role="alert" class="text-sm font-semibold text-[#B42318] min-h-5">{{ password_error or '' }}</p>
+					<button class="btn">Update password</button>
+				</form>
+			</details>
+		</section>
+
+		<!-- Danger zone -->
+		<section class="card rise border-2 border-[#FDA29B]">
+			<h2 class="text-xl font-semibold text-[#B42318]">Delete account</h2>
+			<p class="text-(--muted) text-sm mt-1 mb-4">This permanently removes your account and every run you have logged. It cannot be undone.</p>
+			<button type="button" id="openDelete" class="danger"><i class="fa fa-trash mr-2" aria-hidden="true"></i>Delete my account</button>
+		</section>
+	</div>
+</main>
+
+<dialog id="deleteDialog">
+	<form method="POST" action="/profile/delete" class="p-6 flex flex-col gap-3">
+		<div class="mx-auto grid place-items-center size-14 rounded-full bg-[#FEE4E2] text-[#B42318]"><i class="fa fa-triangle-exclamation text-xl" aria-hidden="true"></i></div>
+		<h2 class="text-2xl font-bold text-center">Delete your account?</h2>
+		<p class="text-center text-(--muted) text-sm">All your runs and details will be erased for good. Enter your password to confirm.</p>
+		<input type="password" name="password" class="field" placeholder="Password" autocomplete="current-password" required>
+		<label class="flex items-start gap-2 text-sm text-(--muted) cursor-pointer">
+			<input id="delSure" type="checkbox" class="accent-[#B42318] size-4 mt-0.5"> I understand this cannot be undone.
+		</label>
+		<div class="flex gap-3 mt-2">
+			<button type="button" id="cancelDelete" class="btn flex-1 !bg-(--soft) !text-(--muted) hover:!bg-(--ring)">Cancel</button>
+			<button id="confirmDelete" class="danger flex-1 disabled:opacity-40 disabled:cursor-not-allowed" disabled>Delete</button>
+		</div>
+	</form>
+</dialog>
+
+<script>
+(function(){
+	// live avatar preview
+	var prev=document.getElementById('avatarPreview');
+	document.querySelectorAll('input[name=icon]').forEach(function(r){
+		r.addEventListener('change',function(){prev.className='fa fa-'+r.value+' text-4xl'});
+	});
+	// live photo preview
+	var af=document.getElementById('avatarFile'),ab=document.getElementById('avatarBig');
+	if(af&&ab)af.addEventListener('change',function(){var f=af.files[0];if(f){ab.style.display='block';ab.src=URL.createObjectURL(f)}});
+	// password form
+	var f=document.getElementById('pwForm'),msg=document.getElementById('pwMsg');
+	document.getElementById('pwShow').addEventListener('change',function(e){
+		f.querySelectorAll('input.field').forEach(function(i){i.type=e.target.checked?'text':'password'});
+	});
+	f.addEventListener('submit',function(e){
+		var a=f.new_password.value,b=f.confirm_password.value;
+		if(a!==b){e.preventDefault();msg.textContent='The new passwords do not match.';f.confirm_password.focus()}
+		else if(a===f.current_password.value){e.preventDefault();msg.textContent='Choose a password different from your current one.'}
+	});
+	// delete dialog
+	var d=document.getElementById('deleteDialog'),sure=document.getElementById('delSure'),go=document.getElementById('confirmDelete');
+	document.getElementById('openDelete').addEventListener('click',function(){d.showModal()});
+	document.getElementById('cancelDelete').addEventListener('click',function(){d.close()});
+	d.addEventListener('click',function(e){if(e.target===d)d.close()});
+	sure.addEventListener('change',function(){go.disabled=!sure.checked});
+	d.addEventListener('close',function(){sure.checked=false;go.disabled=true;d.querySelector('form').reset()});
+})();
+</script>
+</body>
+</html>
