@@ -1,7 +1,6 @@
 from flask import Flask, jsonify, redirect, request
 from flask import render_template
 import flask
-from sqlalchemy import FallbackAsyncAdaptedQueuePool
 from sqlalchemy.orm.base import _inspect_mapped_class
 from database import User, feeddeback
 from uuid import uuid4
