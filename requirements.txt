@@ -1,5 +1,5 @@
 flask
-sqalchemy
+sqlalchemy
 psycopg2
 gunicorn
 python-dotenv
