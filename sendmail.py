@@ -1,8 +1,8 @@
 import os
-from dotenv import load_env
+from dotenv import load_dotenv
 import resend
 from resend.exceptions import ResendError
-load_env()
+load_dotenv()
 def sendverficatttionnnemail(message,toomail):
 
     resend.api_key = os.getenv("EMAILKEY")

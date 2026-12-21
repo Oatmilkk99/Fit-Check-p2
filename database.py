@@ -6,8 +6,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import Boolean
 import os
-from dotenv import load_env
-load_env()
+from dotenv import load_dotenv
+load_dotenv()
 
 base = declarative_base()
 
