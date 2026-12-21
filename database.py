@@ -29,7 +29,6 @@ class feeddeback(base):
 	
 connection = create_engine(os.getenv("DATABASELINK"))
 base.metadata.create_all(connection)
-os.getenv(DATABASELINK)
 newsession = sessionmaker(connection)
 session = newsession()#this session is like a key
 
