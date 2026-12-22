@@ -76,7 +76,7 @@ def verify():
 	matchingguserr = session.query(User).filter(User.mystery_text==mysteryyttext).first()
 	#if in database verify user
 	if matchingguserr == None:
-		return "this mysteryyttext is invalidd, hushhhh
+		return "this mysteryyttext is invalidd, hushhhh"
 	else:
 		matchingguserr.confirmed = True
 		session.commit()
