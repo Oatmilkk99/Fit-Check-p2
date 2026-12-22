@@ -113,9 +113,9 @@ def profilee():
 		fetchedd_userr.email = NewEmail
 		fetchedd_userr.name= NewName
 		
+		NewPfp = request.files["profilee_imagee"]
 
-		if "profilee_imagee" in request.files:
-			NewPfp = request.files["profilee_imagee"]
+		if NewPfp.filename !="": #confirm filename not blank
 			fetchedd_userr.image_name = NewPfp.filename
 			NewPfp.save("static/imagefolder/"+NewPfp.filename)
 			flasksession["image_name"]=NewPfp.filename
