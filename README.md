@@ -27,12 +27,8 @@
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="Screenshot 2026-12-07 193140.png" alt="Homepage Screenshot"/><br />
+      <img src="Screenshot 2026-12-22 094053.png" alt="Homepage Screenshot"/><br />
       <sub><b>Home Page</b></sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="Screenshot 2026-12-07 193211.png" alt="Weather page Screenshot"/><br />
-      <sub><b>Weather Page</b></sub>
     </td>
   </tr>
 </table>
