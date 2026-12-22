@@ -76,7 +76,7 @@ def verify():
 	matchingguserr = session.query(User).filter(User.mystery_text==mysteryyttext).first()
 	#if in database verify user
 	if matchingguserr == None:
-		return "this mysteryyttext is invalidd, hushhhh"
+		return "this mysteryyttext is invalidd, hushhhh
 	else:
 		matchingguserr.confirmed = True
 		session.commit()
@@ -99,8 +99,6 @@ def feedd():
 def profilee():
 	if request.method == "POST":
 		NewName = request.form["Name"]
-		NewPfp = request.files["profilee_imagee"]
-		print(NewPfp)
 		NewEmail = request.form["email"]
 		print(NewName)
 		print(NewEmail)
@@ -114,19 +112,24 @@ def profilee():
 		fetchedd_userr = session.query(User).filter(User.email==flasksession["email"],User.name==flasksession["name"]).first()
 		fetchedd_userr.email = NewEmail
 		fetchedd_userr.name= NewName
-		fetchedd_userr.image_name = NewPfp.filename
-		NewPfp.save("static/imagefolder/"+NewPfp.filename)
+		
+
+		if "profilee_imagee" in request.files:
+			NewPfp = request.files["profilee_imagee"]
+			fetchedd_userr.image_name = NewPfp.filename
+			NewPfp.save("static/imagefolder/"+NewPfp.filename)
+			flasksession["image_name"]=NewPfp.filename
+			flag_modified(fetchedd_userr,"image_name")
 
 
 		flag_modified(fetchedd_userr,"email")
-		flag_modified(fetchedd_userr,"image_name")
 		flag_modified(fetchedd_userr,"name")
 		session.commit()
 
 		#update session cookies
 		flasksession["name"]=NewName
 		flasksession["email"]=NewEmail
-		flasksession["image_name"]=NewPfp.filename
+		
 
 
 
